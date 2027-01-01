@@ -32,6 +32,40 @@ class CommandJobTests(unittest.TestCase):
         cmd._pending.clear()
         self.addCleanup(cmd._pending.clear)
 
+    def test_setup_dropdown_defaults_to_active_milling_setup_or_first(self):
+        self.ui.activeSelections.count = 0
+        for active, expected in ((1, 1), (0, 0), (None, 0)):
+            with self.subTest(active=active):
+                setups = [NS(name=name, isActive=i == active)
+                          for i, name in enumerate(('Top', 'Bottom'))]
+                session = NS(setups=setups, ops=[], units=NS(defaultLengthUnits='mm'))
+                command = MagicMock()
+                main = command.commandInputs.addTabCommandInput.return_value.children
+                dropdowns = {key: MagicMock() for key in (cmd.IN_OP, cmd.IN_SETUP, cmd.IN_TOOL)}
+                main.addDropDownCommandInput.side_effect = lambda key, *_: dropdowns[key]
+                with patch.object(cmd, '_Session', return_value=session), \
+                        patch.object(cmd, '_handlers', []), patch.object(cmd, '_set_mode'):
+                    cmd.CommandCreatedHandler().notify(NS(command=command))
+                self.ui.messageBox.assert_not_called()
+                added = dropdowns[cmd.IN_SETUP].listItems.add.call_args_list
+                self.assertEqual([call.args for call in added],
+                                 [('Top', expected == 0), ('Bottom', expected == 1)])
+
+    def test_new_operation_respects_manual_setup_choice(self):
+        first, active = NS(isActive=False), NS(isActive=True)
+        session = NS(document=object(), edit_op=None, setups=[first, active])
+        values = {cmd.IN_SETUP: NS(selectedItem=NS(index=0)),
+                  cmd.IN_EDGES: NS(selectionCount=1, selection=lambda i: NS(entity=NS(entityToken='a'))),
+                  cmd.IN_WIDTH: NS(value=.025)}
+        tool = NS(toJson=lambda: '{}')
+        with patch.object(cmd, '_selected_tool', return_value=('tool', tool, False, None)), \
+                patch.object(adsk.core.DropDownCommandInput, 'cast', side_effect=lambda v: v), \
+                patch.object(adsk.core.SelectionCommandInput, 'cast', side_effect=lambda v: v), \
+                patch.object(adsk.core.ValueCommandInput, 'cast', side_effect=lambda v: v), \
+                patch.object(adsk.fusion.BRepEdge, 'cast', side_effect=lambda v: v):
+            job = cmd._capture_job(NS(itemById=values.get), session)
+        self.assertIs(job.setup, first)
+
     def test_execute_only_captures_inputs_and_destroy_queues_once(self):
         job = object()
         with patch.object(cmd, '_capture_job', return_value=job), \
@@ -85,6 +119,7 @@ class CommandJobTests(unittest.TestCase):
         width.value = 10
         self.assertIs(job.document, doc)
         self.assertIs(job.operation, op)
+        self.assertIs(job.setup, setup)
         self.assertEqual(job.edge_tokens, ('edge-a', 'edge-b'))
         self.assertEqual(job.edges, picked)
         self.assertEqual(job.width, .025)

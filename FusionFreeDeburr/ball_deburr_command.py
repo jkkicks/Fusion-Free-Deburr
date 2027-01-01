@@ -336,8 +336,9 @@ class CommandCreatedHandler(adsk.core.CommandCreatedEventHandler):
             _describe(op_dd, 'Operation', 'Create a new Deburr operation, or edit an existing one.', True)
 
             setup_dd = main.addDropDownCommandInput(IN_SETUP, 'Setup', dd_style)
+            default_setup = next((i for i, setup in enumerate(s.setups) if setup.isActive), 0)
             for i, setup in enumerate(s.setups):
-                setup_dd.listItems.add(setup.name, i == 0)
+                setup_dd.listItems.add(setup.name, i == default_setup)
             _describe(setup_dd, 'Setup', 'The milling setup the new operation goes in.')
 
             edges = main.addSelectionInput(IN_EDGES, 'Edges', 'Select sharp convex edges to deburr')

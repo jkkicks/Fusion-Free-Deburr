@@ -294,6 +294,17 @@ updates are not grouped into the dialog's single undo transaction. Explicit fail
 rollback below still applies. This separation avoids nesting sketch/CAM edits in a
 Manufacture command's commit; live verification is required after lifecycle changes.
 
+Issue #19 (2027-01-01, Fusion 2706.1.17, Windows): on a 20 x 12 x 6 mm block
+with the second milling setup active, the old dialog showed the first setup.
+The updated dialog showed the second setup before and after selecting a 20 mm
+top edge. Fusion exited during a scripted reload and again during scripted
+dialog interaction. The cause is unknown. In a separate run, a job queued
+directly for the second setup with a 1/8 inch ball endmill and a 0.2 mm break
+generated a valid Trace. With the first setup active, a queued edit to 0.25 mm
+kept the Trace in the second setup. Fusion reported no errors or warnings.
+The maintainer then confirmed the setup fix manually in Fusion. Stock
+simulation was not reported.
+
 Edges are normally found again by their entity token. `Design.findEntityByToken`
 does not resolve edges of manufacturing models (issue #14), so two fallbacks apply
 only when a token fails:

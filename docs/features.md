@@ -14,7 +14,7 @@ feature updates it.
 | Feature | Where it lives |
 | --- | --- |
 | **Deburr** command in **Manufacture > Milling > 3D** (falls back to the Add-Ins panels) | `FusionFreeDeburr/FusionFreeDeburr.py` |
-| Dialog: pick an operation to create or edit, a setup, edges, a tool and the edge-break width | `FusionFreeDeburr/ball_deburr_command.py` |
+| Dialog to create or edit an operation, pick edges and a tool, and set the edge-break width. New operations default to the active milling setup and let you choose another. | `FusionFreeDeburr/ball_deburr_command.py` |
 | **Edit Deburr** from the right-click menu on a Deburr operation or its sketch | `FusionFreeDeburr/FusionFreeDeburr.py`, `ball_deburr_command.py` |
 | Tool picker window: document tools, local libraries and cloud libraries | `FusionFreeDeburr/tool_picker.py`, `cam_tools.py`, `resources/tool_picker/index.html` |
 | **Ball endmill** edge breaks of a set width | `deburr_math.py` (`ball_center`, `tool_tip`) |
