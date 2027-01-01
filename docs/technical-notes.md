@@ -302,7 +302,8 @@ dialog interaction. The cause is unknown. In a separate run, a job queued
 directly for the second setup with a 1/8 inch ball endmill and a 0.2 mm break
 generated a valid Trace. With the first setup active, a queued edit to 0.25 mm
 kept the Trace in the second setup. Fusion reported no errors or warnings.
-Accepting the dialog and simulating stock remain unverified.
+The maintainer then confirmed the setup fix manually in Fusion. Stock
+simulation was not reported.
 
 Edges are normally found again by their entity token. `Design.findEntityByToken`
 does not resolve edges of manufacturing models (issue #14), so two fallbacks apply
